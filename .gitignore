@@ -1,0 +1,12 @@
+# Datos personales (teléfono, contactos de terceros): nunca al repo público
+privado/
+
+# Build
+node_modules/
+dist/
+.astro/
+card/out/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
