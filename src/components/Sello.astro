@@ -1,0 +1,6 @@
+---
+import { estados, type Lang } from "../lib/i18n";
+interface Props { estado: keyof typeof estados; lang: Lang }
+const { estado, lang } = Astro.props;
+---
+<span class="sello" data-estado={estado}>{estados[estado][lang]}</span>

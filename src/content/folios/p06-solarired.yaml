@@ -1,0 +1,20 @@
+codigo: P06
+nombre: Solarired
+publicar: true
+tarjeta: false
+estado: vigente
+materia:
+  es: Sitio web para una empresa de paneles solares.
+  en: Website for a solar panel company.
+rol:
+  es: Desarrollo (encargo freelance)
+  en: Development (freelance commission)
+periodo:
+  es: "dic 2025 – TODO: término"
+  en: "Dec 2025 – TODO: end"
+resumen:
+  es: "TODO: qué pidió el cliente y qué incluye el sitio."
+  en: "TODO: what the client asked for and what the site includes."
+stack: ["TODO: stack del sitio publicado"]
+enlaces:
+  - { texto: { es: Sitio publicado, en: Live site }, url: "https://solarired.cl/" }

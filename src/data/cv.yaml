@@ -1,0 +1,83 @@
+# Fuente del CV (web y PDF). Todo sale de privado/perfil_maestro.md: no agregar hechos que no estén ahí.
+nombre: Pedro Rojas
+nombre_completo: Pedro Ignacio Rojas Molina
+titular:
+  es: Ingeniero en Computación
+  en: Computer Engineer
+lema:
+  es: Datos, backend e infraestructura
+  en: Data, backend and infrastructure
+ubicacion:
+  es: La Serena, Chile
+  en: La Serena, Chile
+contacto:
+  email: 1984.aa.4v@gmail.com
+  github: https://github.com/NomekoGenkah
+  linkedin: https://linkedin.com/in/pedro-ignacio-rojas-molina
+  sitio: https://pedrorojas.cl
+perfil:
+  es: >-
+    Ingeniero en Computación con experiencia en pipelines de datos y procesos ETL en Python sobre
+    fuentes heterogéneas (PDF, Excel, PowerPoint), dashboards en Power BI y desarrollo backend.
+    Me interesan el self-hosting, la tecnología para el Estado y la ciberseguridad.
+  en: >-
+    Computer Engineer with hands-on experience building Python data pipelines and ETL over
+    heterogeneous sources (PDF, Excel, PowerPoint), Power BI dashboards and backend development.
+    Interested in self-hosting, government technology and security.
+experiencia:
+  - cargo: { es: Project Manager y Lead Developer (práctica profesional), en: Project Manager and Lead Developer (professional internship) }
+    organizacion: Software Factory Lab · Universidad de La Serena
+    periodo: { es: jun – dic 2026, en: Jun – Dec 2026 }
+    modalidad: { es: La Serena, en: La Serena }
+    logros:
+      - es: Lideré un equipo de 4 personas en un sitio web institucional con login, gestionado en Jira y desplegado en AWS.
+        en: Led a team of 4 building an institutional website with login, managed in Jira and deployed on AWS.
+      - es: Dirigí el levantamiento de requisitos (IEEE 830) y la validación funcional con usuarios internos.
+        en: Led requirements gathering (IEEE 830) and functional validation with internal users.
+  - cargo: { es: Data Analyst & BI, en: Data Analyst & BI }
+    organizacion: Alta Vertical
+    periodo: { es: dic 2025 – may 2026, en: Dec 2025 – May 2026 }
+    modalidad: { es: Remoto, en: Remote }
+    logros:
+      - es: Diseñé pipelines de ingesta en Python (pandas, OpenPyXL, PyPDF2) desde reportes en PDF, Excel y PowerPoint hacia una base unificada.
+        en: Designed Python ingestion pipelines (pandas, OpenPyXL, PyPDF2) from PDF, Excel and PowerPoint reports into a single database.
+      - es: Construí procesos ETL reproducibles que redujeron ~30% el tiempo de preparación de reportes mensuales.
+        en: Built reproducible ETL processes that cut monthly report preparation time by ~30%.
+      - es: Implementé informes en Power BI con ~25% de mejora en la visibilidad de tendencias de falla y disponibilidad de equipos.
+        en: Delivered Power BI reports that improved visibility of failure trends and equipment availability by ~25%.
+  - cargo: { es: Data Analyst, en: Data Analyst }
+    organizacion: Larco SpA
+    periodo: { es: ene – mar 2026, en: Jan – Mar 2026 }
+    modalidad: { es: Remoto, en: Remote }
+    logros:
+      - es: Consolidé datos de consumo y generación fotovoltaica con ETL en Python, reduciendo ~70% el tiempo de preparación de datos.
+        en: Consolidated power consumption and solar generation data with Python ETL, cutting data preparation time by ~70%.
+      - es: Validé un modelo teórico de generación y consumo contra boletas reales de CGE, corrigiendo sus supuestos.
+        en: Validated a theoretical generation and consumption model against real utility bills, correcting its assumptions.
+      - es: Evalué el caso de negocio de almacenar excedentes en batería y desarrollé dashboards en Power BI con indicadores en kWh.
+        en: Assessed the business case for storing surplus energy in a battery and built Power BI dashboards with kWh indicators.
+# Folios que aparecen en el CV (por código)
+proyectos: [P01, P03]
+habilidades:
+  - categoria: { es: Lenguajes, en: Languages }
+    detalle: { es: "Python, SQL, TypeScript, JavaScript, HTML/CSS", en: "Python, SQL, TypeScript, JavaScript, HTML/CSS" }
+  - categoria: { es: Datos y ETL, en: Data & ETL }
+    detalle: { es: "pandas, OpenPyXL, PyPDF2; ingesta multi-fuente, limpieza, normalización a un esquema común", en: "pandas, OpenPyXL, PyPDF2; multi-source ingestion, cleaning, normalisation to a common schema" }
+  - categoria: { es: BI, en: BI }
+    detalle: { es: "Power BI, modelado de datos, diseño de dashboards, definición de métricas", en: "Power BI, data modelling, dashboard design, metric definition" }
+  - categoria: { es: Backend y web, en: Backend & web }
+    detalle: { es: "Node.js, FastAPI, React, PostgreSQL, Redis", en: "Node.js, FastAPI, React, PostgreSQL, Redis" }
+  - categoria: { es: Cloud e infraestructura, en: Cloud & infrastructure }
+    detalle: { es: "AWS, Docker, Git/GitHub, Jira", en: "AWS, Docker, Git/GitHub, Jira" }
+  - categoria: { es: ML / IA, en: ML / AI }
+    detalle: { es: "HuggingFace Transformers, PyTorch (fine-tuning), modelos locales, OpenAI Whisper API", en: "HuggingFace Transformers, PyTorch (fine-tuning), local models, OpenAI Whisper API" }
+idiomas:
+  es: Español (nativo), inglés (C1)
+  en: Spanish (native), English (C1)
+educacion:
+  - titulo: { es: Ingeniería en Computación, en: Computer Engineering }
+    institucion: Universidad de La Serena
+    periodo: { es: mar 2023 – dic 2026, en: Mar 2023 – Dec 2026 }
+intereses:
+  es: Self-hosting, govtech, ciberseguridad, electrónica, impresión 3D, juegos
+  en: Self-hosting, govtech, security, electronics, 3D printing, games

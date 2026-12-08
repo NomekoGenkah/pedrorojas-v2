@@ -107,16 +107,23 @@ module relieve_2d() {
 }
 
 // ---------- Ensamble ----------
+module contorno_2d() { offset(r = RADIO) offset(delta = -RADIO) square([ANCHO, ALTO]); }
+
+// Todo lo rojo, en 2D: dibujo recortado a la tarjeta (sin invadir el margen claro del QR) + QR.
+module relieve_total_2d() {
+  intersection() {
+    offset(delta = -0.6) contorno_2d();
+    difference() { relieve_2d(); translate([QR_X, QR_Y]) square(QR_ZONA); }
+  }
+  translate([SIMB_X, SIMB_Y]) qr_2d();
+}
+
+if (part == "svg-base") contorno_2d();
+if (part == "svg-relieve") relieve_total_2d();
+
 if (part == "base" || part == "todo")
-  color(COLOR_BASE) placa(ANCHO, ALTO, RADIO, BASE_H);
+  color(COLOR_BASE) linear_extrude(BASE_H) contorno_2d();
 
 if (part == "relieve" || part == "todo")
-  color(COLOR_RELIEVE) {
-    // recorte a la tarjeta, sin invadir el margen claro del QR
-    translate([0, 0, BASE_H - 0.001]) linear_extrude(RELIEVE_H + 0.001)
-      intersection() {
-        offset(delta = -0.6) offset(r = RADIO) offset(delta = -RADIO) square([ANCHO, ALTO]);
-        difference() { relieve_2d(); translate([QR_X, QR_Y]) square(QR_ZONA); }
-      }
-    translate([SIMB_X, SIMB_Y, 0]) qr_relieve();
-  }
+  color(COLOR_RELIEVE) translate([0, 0, BASE_H - 0.001])
+    linear_extrude(RELIEVE_H + 0.001) relieve_total_2d();

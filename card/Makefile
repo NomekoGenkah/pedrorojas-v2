@@ -3,10 +3,11 @@
 #   make all       genera QR, STL de prueba y tarjeta, y verifica que ambos QR decodifiquen
 IMG  := pedrorojas-card
 RUN  := docker run --rm -u $(shell id -u):$(shell id -g) -e HOME=/tmp -v $(CURDIR):/work $(IMG)
-SCAD := openscad --backend=manifold
+SCAD := openscad --backend=manifold --export-format=binstl
+SCAD2D := openscad --backend=manifold
 
-.PHONY: all image qr qr-test card verify clean
-all: qr-test card verify
+.PHONY: all image qr qr-test card verify site-assets clean
+all: qr-test card verify site-assets
 
 image:
 	docker build -q -t $(IMG) .
@@ -25,6 +26,19 @@ out/tarjeta.stl out/tarjeta-base.stl out/tarjeta-relieve.stl: card.scad lib/comu
 	$(RUN) $(SCAD) -D 'part="todo"'    -o out/tarjeta.stl $<
 	$(RUN) $(SCAD) -D 'part="base"'    -o out/tarjeta-base.stl $<
 	$(RUN) $(SCAD) -D 'part="relieve"' -o out/tarjeta-relieve.stl $<
+
+out/tarjeta.svg: card.scad lib/comun.scad generated/qr.scad scripts/compose_svg.py
+	@mkdir -p out
+	$(RUN) $(SCAD2D) -D 'part="svg-base"'    -o out/tarjeta-base.svg $<
+	$(RUN) $(SCAD2D) -D 'part="svg-relieve"' -o out/tarjeta-relieve.svg $<
+	$(RUN) python scripts/compose_svg.py out/tarjeta-base.svg out/tarjeta-relieve.svg $@
+
+# Copia lo que usa el sitio (se versiona: Cloudflare Pages no tiene Docker para regenerarlo)
+SITIO := ../public/tarjeta
+site-assets: out/tarjeta.stl out/tarjeta.svg verify
+	@mkdir -p $(SITIO)
+	cp out/tarjeta.stl out/tarjeta-base.stl out/tarjeta-relieve.stl out/tarjeta.svg $(SITIO)/
+	cp out/qr-test.stl $(SITIO)/qr-prueba.stl
 
 qr-test: out/qr-test.stl
 card: out/tarjeta.stl

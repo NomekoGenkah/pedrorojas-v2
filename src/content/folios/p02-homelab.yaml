@@ -1,0 +1,19 @@
+codigo: P02
+nombre: Homelab
+publicar: true
+tarjeta: true
+estado: vigente
+materia:
+  es: Servidor propio con contenedores, VPN, proxy inverso y modelos de lenguaje locales.
+  en: Self-hosted server with containers, VPN, reverse proxy and local language models.
+rol:
+  es: Diseño y administración
+  en: Design and administration
+periodo:
+  es: "TODO: desde cuándo funciona"
+  en: "TODO: running since when"
+resumen:
+  es: "TODO: qué corre en el homelab y para qué lo usas (sin IPs, puertos ni dominios internos)."
+  en: "TODO: what runs on the homelab and what it is for (no IPs, ports or internal domains)."
+stack: [Docker, WireGuard, Caddy, Ollama]
+enlaces: []

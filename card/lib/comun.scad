@@ -22,6 +22,14 @@ module qr_relieve() {
         cube([MODULO + 2 * e, MODULO + 2 * e, RELIEVE_H + e]);
 }
 
+// Lo mismo en 2D (para exportar SVG y para extruir junto al resto del relieve).
+module qr_2d() {
+  e = 0.001;
+  for (r = [0 : QR_N - 1], c = [0 : QR_N - 1])
+    if (QR_MATRIZ[r][c] == 1)
+      translate([c * MODULO - e, (QR_N - 1 - r) * MODULO - e]) square(MODULO + 2 * e);
+}
+
 // Rectángulo de esquinas redondeadas, apoyado en z=0.
 module placa(ancho, alto, radio, h) {
   linear_extrude(h)

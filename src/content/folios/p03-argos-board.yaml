@@ -1,0 +1,26 @@
+codigo: P03
+nombre: argos-board
+publicar: true
+tarjeta: true
+estado: vigente
+materia:
+  es: Tablero web local para seguir varios agentes de código a la vez y saber cuál espera respuesta.
+  en: Local web board to follow several coding agents at once and see which one is waiting for you.
+rol:
+  es: Desarrollo completo
+  en: Full development
+periodo:
+  es: oct 2026 – hoy; versión 1.0.0 publicada el 19 de octubre de 2026
+  en: Oct 2026 – present; version 1.0.0 released on 19 October 2026
+resumen:
+  es: >-
+    Junta en una página las terminales de claude, opencode, copilot, codex y otros agentes, con su
+    estado en vivo: trabajando, inactivo, esperando una respuesta o una aprobación. Se puede
+    responder desde la página o desde el celular. Un solo binario, sin cuentas ni telemetría.
+  en: >-
+    Gathers the terminals of claude, opencode, copilot, codex and other agents on one page, with
+    their live state: working, idle, waiting for an answer or an approval. You can reply from the
+    page or from your phone. A single binary, with no accounts and no telemetry.
+stack: [Rust, JavaScript, xterm.js, gridstack.js]
+enlaces:
+  - { texto: { es: Repositorio, en: Repository }, url: "https://github.com/NomekoGenkah/argos-board" }

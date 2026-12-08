@@ -1,0 +1,341 @@
+---
+import Portal from "../layouts/Portal.astro";
+import Seccion from "./Seccion.astro";
+import Sello from "./Sello.astro";
+import Valor from "./Valor.astro";
+import { cv, fechaBuild, foliosPublicos } from "../lib/datos";
+import { ui, ruta, t, type Lang } from "../lib/i18n";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = ui[lang];
+const folios = await foliosPublicos();
+const fecha = fechaBuild.toLocaleDateString(lang === "es" ? "es-CL" : "en-GB", {
+  day: "numeric", month: "long", year: "numeric", timeZone: "America/Santiago",
+});
+---
+
+<Portal
+  lang={lang}
+  titulo={`${cv.nombre} · ${t(cv.titular, lang)}`}
+  descripcion={`${t(cv.titular, lang)}. ${t(cv.lema, lang)}. ${s.bajada}`}
+>
+  <div class="tablero">
+    <Seccion n={1} id="antecedentes" titulo={s.menu[0]}>
+      <div class="portada">
+        <div class="portada__texto">
+          <h1 class="nombre">{cv.nombre}</h1>
+          <p class="titular">{t(cv.titular, lang)}. {t(cv.lema, lang)}.</p>
+          <p class="bajada">{s.bajada}</p>
+          <dl class="ficha">
+            <div><dt>{s.titular}</dt><dd>{cv.nombre_completo}</dd></div>
+            <div><dt>{s.ubicacion}</dt><dd>{t(cv.ubicacion, lang)}</dd></div>
+            <div><dt>{s.ambito}</dt><dd>{t(cv.intereses, lang)}</dd></div>
+            <div><dt>{s.actualizado}</dt><dd><time datetime={fechaBuild.toISOString().slice(0, 10)}>{fecha}</time></dd></div>
+          </dl>
+        </div>
+        <figure class="tarjeta">
+          <img
+            src="/tarjeta/tarjeta.svg"
+            width="856"
+            height="540"
+            alt={lang === "es"
+              ? "Tarjeta roja y blanca con forma de placa de circuito: dice PEDRO ROJAS, tiene tres chips rotulados P01, P02 y P03, pistas, la frase Software, datos, infra, y un código QR."
+              : "Red and white card shaped like a circuit board: it reads PEDRO ROJAS, has three chips labelled P01, P02 and P03, traces, the line Software, datos, infra, and a QR code."}
+          />
+          <figcaption>
+            {s.tarjeta}
+            <a href="/tarjeta/tarjeta.stl" download="pedrorojas-tarjeta.stl">{s.tarjetaStl}</a>
+          </figcaption>
+        </figure>
+      </div>
+    </Seccion>
+
+    <Seccion n={2} id="folios" titulo={s.menu[1]}>
+      <p class="intro">{s.foliosIntro}</p>
+      <table class="folios">
+        <thead>
+          <tr>
+            <th scope="col">{s.colFolio}</th>
+            <th scope="col">{s.colNombre}</th>
+            <th scope="col">{s.colMateria}</th>
+            <th scope="col">{s.colEstado}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {folios.map((f) => (
+            <tr>
+              <td class="folios__codigo">
+                {f.codigo}
+                {f.tarjeta && <span class="chip" title={s.enTarjeta}><span class="visually-hidden">({s.enTarjeta})</span></span>}
+              </td>
+              <th scope="row" class="folios__nombre">
+                <a href={ruta(`/folio/${f.codigo.toLowerCase()}`, lang)}>{f.nombre}</a>
+              </th>
+              <td class="folios__materia"><Valor texto={t(f.materia, lang)} lang={lang} /></td>
+              <td><Sello estado={f.estado} lang={lang} /></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </Seccion>
+
+    <Seccion n={3} id="trayectoria" titulo={s.menu[2]}>
+      <p class="intro">{s.trayectoriaIntro}</p>
+      <ol class="trayectoria">
+        {cv.experiencia.map((e) => (
+          <li>
+            <span class="trayectoria__periodo">{t(e.periodo, lang)}</span>
+            <span><strong>{t(e.cargo, lang)}</strong>, {e.organizacion}</span>
+          </li>
+        ))}
+        {cv.educacion.map((e) => (
+          <li>
+            <span class="trayectoria__periodo">{t(e.periodo, lang)}</span>
+            <span><strong>{t(e.titulo, lang)}</strong>, {e.institucion}</span>
+          </li>
+        ))}
+      </ol>
+      <p class="vercv"><a href={ruta("/cv", lang)}>{s.verCv}</a></p>
+    </Seccion>
+
+    <Seccion n={4} id="solicitudes" titulo={s.menu[3]}>
+      <p class="intro">{s.solicitudesIntro}</p>
+      <dl class="ficha ficha--contacto">
+        <div><dt>{s.correo}</dt><dd><a href={`mailto:${cv.contacto.email}`}>{cv.contacto.email}</a></dd></div>
+        <div><dt>GitHub</dt><dd><a href={cv.contacto.github}>{cv.contacto.github.replace("https://", "")}</a></dd></div>
+        <div><dt>LinkedIn</dt><dd><a href={cv.contacto.linkedin}>{cv.contacto.linkedin.replace("https://", "")}</a></dd></div>
+      </dl>
+    </Seccion>
+  </div>
+</Portal>
+
+<style>
+  .tablero {
+    position: relative;
+    max-width: var(--ancho);
+    margin: 0 auto;
+    padding-inline: 1.25rem;
+  }
+
+  /* La pista de cobre que une los cuatro pads de sección */
+  @media (min-width: 60rem) {
+    .tablero {
+      padding-left: calc(1.25rem + var(--pista));
+    }
+    .tablero::before {
+      content: "";
+      position: absolute;
+      left: calc(1.25rem + var(--pista) / 2 - 2px);
+      top: 5.1rem;
+      bottom: 6rem;
+      width: 4px;
+      background: var(--cobre);
+      border-radius: 2px;
+    }
+  }
+
+  .intro {
+    max-width: var(--medida);
+    color: var(--gris);
+    margin-bottom: 1.5rem;
+  }
+
+  /* 1. Antecedentes */
+  .portada {
+    display: grid;
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  @media (min-width: 52rem) {
+    .portada {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    }
+  }
+
+  .nombre {
+    font-size: clamp(var(--t4), 7vw, 4.2rem);
+    line-height: 1;
+    color: var(--rojo);
+    letter-spacing: -0.03em;
+  }
+
+  .titular {
+    font: 600 var(--t1) / 1.35 var(--mono);
+    margin-top: 1rem;
+  }
+
+  .bajada {
+    max-width: var(--medida);
+    margin-top: 1rem;
+  }
+
+  .ficha {
+    margin-top: 2rem;
+    border-top: 1px solid var(--linea);
+  }
+
+  .ficha > div {
+    display: grid;
+    grid-template-columns: 11rem 1fr;
+    gap: 1rem;
+    padding-block: 0.55rem;
+    border-bottom: 1px solid var(--linea);
+  }
+
+  .ficha dt {
+    font: 400 var(--t-1) / 1.9 var(--mono);
+    color: var(--gris);
+  }
+
+  .ficha dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .ficha--contacto {
+    margin-top: 0;
+    max-width: 44rem;
+  }
+
+  @media (max-width: 34rem) {
+    .ficha > div {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+
+  .tarjeta {
+    margin: 0;
+  }
+
+  .tarjeta img {
+    display: block;
+    width: 100%;
+    height: auto;
+    rotate: -2deg;
+    filter: drop-shadow(0 1px 0 #bdb29c) drop-shadow(0 14px 18px rgb(60 40 20 / 0.18));
+  }
+
+  .tarjeta figcaption {
+    margin-top: 1.5rem;
+    font-size: var(--t-1);
+    color: var(--gris);
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  /* 2. Folios */
+  .folios {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--t0);
+  }
+
+  .folios th,
+  .folios td {
+    text-align: left;
+    vertical-align: baseline;
+    padding: 0.8rem 1rem 0.8rem 0;
+    border-bottom: 1px solid var(--linea);
+  }
+
+  .folios thead th {
+    font: 400 var(--t-1) / 1.2 var(--mono);
+    color: var(--gris);
+    border-bottom: 2px solid var(--tinta);
+  }
+
+  .folios__codigo {
+    font: 700 var(--t0) / 1 var(--mono);
+    color: var(--rojo);
+    white-space: nowrap;
+  }
+
+  /* Mini chip: este folio está impreso en la tarjeta */
+  .chip {
+    display: inline-block;
+    width: 0.95em;
+    height: 0.6em;
+    margin-left: 0.45em;
+    border: 2px solid var(--rojo);
+    border-radius: 1px;
+    box-shadow:
+      0 -3px 0 -1px var(--papel),
+      0 3px 0 -1px var(--papel);
+    background:
+      linear-gradient(var(--rojo), var(--rojo)) 50% 50% / 30% 30% no-repeat;
+  }
+
+  .folios__nombre {
+    font: 600 var(--t0) / 1.3 var(--mono);
+    white-space: nowrap;
+  }
+
+  .folios__materia {
+    max-width: 34rem;
+  }
+
+  .folios tbody tr:hover {
+    background: var(--papel-hondo);
+  }
+
+  @media (max-width: 44rem) {
+    .folios thead {
+      position: absolute;
+      clip: rect(0 0 0 0);
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+    .folios tr {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0.35rem 0.9rem;
+      padding-block: 1rem;
+      border-bottom: 1px solid var(--linea);
+    }
+    .folios th,
+    .folios td {
+      padding: 0;
+      border: 0;
+    }
+    .folios__materia,
+    .folios td:last-child {
+      grid-column: 2;
+    }
+  }
+
+  /* 3. Trayectoria */
+  .trayectoria {
+    list-style: none;
+    padding: 0;
+    max-width: 48rem;
+  }
+
+  .trayectoria li {
+    display: grid;
+    grid-template-columns: 11rem 1fr;
+    gap: 1rem;
+    padding-block: 0.7rem;
+    border-bottom: 1px solid var(--linea);
+  }
+
+  .trayectoria__periodo {
+    font: 400 var(--t-1) / 1.9 var(--mono);
+    color: var(--gris);
+  }
+
+  @media (max-width: 34rem) {
+    .trayectoria li {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+
+  .vercv {
+    margin-top: 1.25rem;
+    font-family: var(--mono);
+  }
+</style>

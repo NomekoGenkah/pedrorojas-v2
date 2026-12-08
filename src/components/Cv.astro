@@ -1,0 +1,260 @@
+---
+// CV en una hoja A4. La misma página genera el PDF (scripts/cv-pdf.mjs imprime esta ruta).
+import "../styles/global.css";
+import { cv, foliosPublicos } from "../lib/datos";
+import { pdfCv, ruta, t, ui, type Lang } from "../lib/i18n";
+import Valor from "./Valor.astro";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = ui[lang];
+const folios = (await foliosPublicos()).filter((f) => cv.proyectos.includes(f.codigo));
+const dominio = (u: string) => u.replace(/^https:\/\/(www\.)?/, "");
+const otro: Lang = lang === "es" ? "en" : "es";
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{`CV · ${cv.nombre_completo}`}</title>
+    <meta name="description" content={`${t(cv.titular, lang)}. ${t(cv.lema, lang)}.`} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" hreflang={otro} href={new URL(ruta("/cv", otro), Astro.site)} />
+  </head>
+  <body>
+    <nav class="barra" aria-label="CV">
+      <a href={ruta("/", lang)}>pedrorojas.cl</a>
+      <span class="barra__nota">{s.imprimir}</span>
+      <a href={ruta("/cv", otro)} hreflang={otro} lang={otro}>{s.otroIdioma}</a>
+      <a class="boton" href={pdfCv(lang)} download>{s.pdf}</a>
+    </nav>
+
+    <main class="hoja">
+      <header class="cv-cabecera">
+        <h1>{cv.nombre_completo}</h1>
+        <p class="cv-titular">{t(cv.titular, lang)} · {t(cv.lema, lang)}</p>
+        <ul class="cv-contacto">
+          <li>{t(cv.ubicacion, lang)}</li>
+          <li><a href={`mailto:${cv.contacto.email}`}>{cv.contacto.email}</a></li>
+          <li><a href={cv.contacto.sitio}>{dominio(cv.contacto.sitio)}</a></li>
+          <li><a href={cv.contacto.github}>{dominio(cv.contacto.github)}</a></li>
+          <li><a href={cv.contacto.linkedin}>{dominio(cv.contacto.linkedin)}</a></li>
+        </ul>
+      </header>
+
+      <section>
+        <h2>{s.perfil}</h2>
+        <p>{t(cv.perfil, lang)}</p>
+      </section>
+
+      <section>
+        <h2>{s.experiencia}</h2>
+        {cv.experiencia.map((e) => (
+          <article class="cv-entrada">
+            <div class="cv-entrada__cabeza">
+              <h3>{t(e.cargo, lang)} <span class="cv-org">· {e.organizacion}</span></h3>
+              <p class="cv-periodo">{t(e.periodo, lang)} · {t(e.modalidad, lang)}</p>
+            </div>
+            <ul>{e.logros.map((l) => <li>{t(l, lang)}</li>)}</ul>
+          </article>
+        ))}
+      </section>
+
+      <section>
+        <h2>{s.proyectos}</h2>
+        {folios.map((f) => (
+          <article class="cv-entrada">
+            <div class="cv-entrada__cabeza">
+              <h3>
+                <span class="cv-codigo">{f.codigo}</span> {f.nombre}
+                <span class="cv-org">· <Valor texto={t(f.materia, lang)} lang={lang} /></span>
+              </h3>
+              {f.enlaces[0] && <p class="cv-periodo"><a href={f.enlaces[0].url}>{dominio(f.enlaces[0].url)}</a></p>}
+            </div>
+            <p class="cv-stack">{f.stack.join(", ")}</p>
+          </article>
+        ))}
+      </section>
+
+      <section>
+        <h2>{s.habilidades}</h2>
+        <dl class="cv-tabla">
+          {cv.habilidades.map((h) => (
+            <div><dt>{t(h.categoria, lang)}</dt><dd>{t(h.detalle, lang)}</dd></div>
+          ))}
+          <div><dt>{s.idiomas}</dt><dd>{t(cv.idiomas, lang)}</dd></div>
+        </dl>
+      </section>
+
+      <section>
+        <h2>{s.educacion}</h2>
+        {cv.educacion.map((e) => (
+          <div class="cv-entrada__cabeza">
+            <h3>{t(e.titulo, lang)} <span class="cv-org">· {e.institucion}</span></h3>
+            <p class="cv-periodo">{t(e.periodo, lang)}</p>
+          </div>
+        ))}
+      </section>
+    </main>
+  </body>
+</html>
+
+<style>
+  .barra {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    max-width: 210mm;
+    margin: 0 auto;
+    padding: 1rem 1.25rem;
+    font: 400 var(--t-1) / 1.3 var(--mono);
+  }
+
+  .barra__nota {
+    color: var(--gris);
+    flex: 1;
+  }
+
+  /* Hoja A4 */
+  .hoja {
+    background: #fff;
+    width: min(210mm, 100%);
+    min-height: 297mm;
+    margin: 0 auto 3rem;
+    padding: 13mm 15mm;
+    box-shadow: 0 1px 3px rgb(60 40 20 / 0.15);
+    font-size: 9.6pt;
+    line-height: 1.4;
+  }
+
+  @media (max-width: 40rem) {
+    .hoja {
+      min-height: 0;
+      padding: 1.25rem;
+      font-size: var(--t0);
+    }
+  }
+
+  .cv-cabecera h1 {
+    font-size: 21pt;
+    color: var(--rojo);
+    letter-spacing: -0.02em;
+  }
+
+  .cv-titular {
+    font: 600 10.5pt / 1.3 var(--mono);
+    margin-top: 0.2em;
+  }
+
+  .cv-contacto {
+    list-style: none;
+    padding: 0;
+    margin-top: 0.5em;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.1em;
+    font-size: 8.8pt;
+  }
+
+  .cv-contacto a {
+    color: inherit;
+  }
+
+  section {
+    margin-top: 1.05em;
+  }
+
+  h2 {
+    font-size: 9pt;
+    color: var(--rojo);
+    padding-bottom: 0.25em;
+    margin-bottom: 0.45em;
+    border-bottom: 1px solid var(--linea);
+  }
+
+  h3 {
+    font: 600 9.6pt / 1.35 var(--sans);
+  }
+
+  .cv-org {
+    font-weight: 400;
+  }
+
+  .cv-entrada + .cv-entrada {
+    margin-top: 0.55em;
+  }
+
+  .cv-entrada__cabeza {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.25em 1em;
+    flex-wrap: wrap;
+  }
+
+  .cv-periodo {
+    font: 400 8.6pt / 1.35 var(--mono);
+    color: var(--gris);
+    white-space: nowrap;
+  }
+
+  .cv-codigo {
+    font-family: var(--mono);
+    color: var(--rojo);
+  }
+
+  ul {
+    padding-left: 1.1em;
+    margin-top: 0.2em;
+  }
+
+  li + li {
+    margin-top: 0.1em;
+  }
+
+  .cv-stack {
+    font: 400 8.6pt / 1.35 var(--mono);
+    color: var(--gris);
+  }
+
+  .cv-tabla > div {
+    display: grid;
+    grid-template-columns: 11.5em 1fr;
+    gap: 1em;
+  }
+
+  .cv-tabla dt {
+    font-weight: 600;
+  }
+
+  .cv-tabla dd {
+    margin: 0;
+  }
+
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  @media print {
+    body {
+      background: #fff;
+    }
+    .barra {
+      display: none;
+    }
+    .hoja {
+      box-shadow: none;
+      margin: 0;
+      width: 210mm;
+      height: 297mm;
+      overflow: hidden;
+    }
+    a {
+      text-decoration: none;
+    }
+  }
+</style>

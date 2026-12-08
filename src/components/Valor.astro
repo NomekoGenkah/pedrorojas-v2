@@ -1,0 +1,8 @@
+---
+// Muestra un texto; si empieza con "TODO", lo marca como dato pendiente (visible a propósito).
+import { esTodo, ui, type Lang } from "../lib/i18n";
+interface Props { texto: string; lang: Lang }
+const { texto, lang } = Astro.props;
+const pendiente = esTodo(texto);
+---
+{pendiente ? <span class="todo">{ui[lang].pendiente}: {texto.replace(/^TODO:?\s*/, "")}</span> : texto}

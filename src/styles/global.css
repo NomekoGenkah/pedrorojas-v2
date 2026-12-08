@@ -1,0 +1,179 @@
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/400-italic.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/600.css";
+@import "@fontsource/ibm-plex-mono/700.css";
+
+:root {
+  --papel: #f4f1e8;
+  --papel-hondo: #ebe6d8; /* filas alternas, bloques de cita */
+  --tinta: #1e1a16;
+  --gris: #645d53; /* 5,6:1 sobre papel */
+  --linea: #d3c9b5;
+  --rojo: #a3152a; /* el relieve de la tarjeta, oscurecido para texto: 7:1 */
+  --rojo-pla: #c8102e; /* el filamento real, solo en la imagen de la tarjeta */
+  --cobre: #ef9f27; /* solo conexiones: pistas y pads, nunca texto */
+
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --sans: "IBM Plex Sans", system-ui, sans-serif;
+
+  /* escala 1,25 sobre 17 px */
+  --t-1: 0.8rem;
+  --t0: 1rem;
+  --t1: 1.25rem;
+  --t2: 1.5625rem;
+  --t3: 1.953rem;
+  --t4: 2.441rem;
+  --t5: 3.052rem;
+
+  --ancho: 70rem;
+  --medida: 38rem; /* ~70 caracteres */
+  --pista: 2.75rem; /* columna de la pista de cobre */
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 106.25%; /* 17 px */
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 6rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--papel);
+  color: var(--tinta);
+  font: 400 var(--t0) / 1.55 var(--sans);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--mono);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+p,
+ul,
+ol,
+dl {
+  margin: 0;
+}
+
+a {
+  color: var(--rojo);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--rojo);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.mono {
+  font-family: var(--mono);
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.saltar {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 20;
+  background: var(--tinta);
+  color: var(--papel);
+  padding: 0.5rem 0.75rem;
+}
+
+.saltar:focus {
+  top: 0.5rem;
+}
+
+/* Botón principal: el único bloque rojo macizo del sitio */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  font: 600 var(--t-1) / 1 var(--mono);
+  color: var(--papel);
+  background: var(--rojo);
+  padding: 0.7em 1em;
+  text-decoration: none;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+.boton:hover {
+  background: var(--tinta);
+}
+
+/* Dato que falta: visible a propósito hasta que se complete */
+.todo {
+  font: 400 var(--t-1) / 1.4 var(--mono);
+  background: repeating-linear-gradient(-45deg, #fff6d6 0 6px, #fbecbd 6px 12px);
+  color: #5a4300;
+  border: 1px dashed #b38600;
+  padding: 0.1em 0.4em;
+}
+
+.todo::before {
+  content: "⚠ ";
+}
+
+/* Sello de estado */
+.sello {
+  display: inline-block;
+  font: 600 var(--t-1) / 1 var(--mono);
+  padding: 0.35em 0.55em 0.3em;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+
+.sello[data-estado="vigente"] {
+  color: var(--rojo);
+}
+
+.sello[data-estado="en-tramite"],
+.sello[data-estado="sustituido"] {
+  color: var(--gris);
+}
+
+.sello[data-estado="sustituido"] {
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+
+.sello[data-estado="pendiente"] {
+  color: #5a4300;
+  border-style: dashed;
+}

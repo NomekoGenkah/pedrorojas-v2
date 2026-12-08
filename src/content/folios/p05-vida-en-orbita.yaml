@@ -1,0 +1,19 @@
+codigo: P05
+nombre: Vida en Órbita
+publicar: true
+tarjeta: false
+estado: en-tramite
+materia:
+  es: Juego en Unity sobre gravedad y un terrario.
+  en: A Unity game about gravity and a terrarium.
+rol:
+  es: "TODO: rol (¿solo o en equipo?)"
+  en: "TODO: role (solo or team?)"
+periodo:
+  es: "TODO: desde cuándo"
+  en: "TODO: since when"
+resumen:
+  es: "TODO: de qué se trata el juego, en dos o tres frases."
+  en: "TODO: what the game is about, in two or three sentences."
+stack: [Unity, C#]
+enlaces: []

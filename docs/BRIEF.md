@@ -21,7 +21,7 @@ el STL listo para imprimir, alternativa estática sin WebGL, usable en móvil y 
 
 ## Estilo y stack
 
-- Papel crema `#F4F1E8`, verde PCB `#12503B`, cobre `#EF9F27` solo para conexiones.
+- Papel crema `#F4F1E8`, rojo `#A3152A` (antes verde PCB: cambió para calzar con la tarjeta impresa en rojo), cobre `#EF9F27` solo para conexiones.
 - IBM Plex Mono (títulos y códigos), IBM Plex Sans (texto).
 - Astro, sitio estático, sin depender del homeserver. Hosting: Cloudflare Pages.
 - Una sola fuente de datos: un archivo por proyecto alimenta las dos vistas y el CV.
@@ -29,7 +29,7 @@ el STL listo para imprimir, alternativa estática sin WebGL, usable en móvil y 
 
 ## Restricciones
 
-- No escribir "Ingeniero": el título está en trámite.
+- Titular: "Ingeniero en Computación" (confirmado el 2026-12-08; reemplaza la regla anterior).
 - No incluir CHIBI.
 - Proyectos bajo convenio: no se publican (ni en el sitio ni en este repo) hasta confirmar que se puede.
 - BidPilot CL (sucesor de LicitIA): por ahora no se publica.
@@ -40,7 +40,7 @@ el STL listo para imprimir, alternativa estática sin WebGL, usable en móvil y 
 ## Fases (cada una cierra con OK explícito)
 
 0. Preguntas, estructura y plan ✔
-1. Tarjeta en OpenSCAD + pieza de prueba del QR
+1. Tarjeta en OpenSCAD + pieza de prueba del QR ✔
 2. Vista pública + CV (web y PDF)
 3. Vista técnica
 4. Visor 3D y descarga del STL
@@ -54,3 +54,11 @@ el STL listo para imprimir, alternativa estática sin WebGL, usable en móvil y 
 - OpenSCAD vía Docker (`openscad/openscad:dev`) para que local y CI generen lo mismo.
 - Estado del dominio (2026-12-08): DNS en Cloudflare; el apex apunta a Vercel, que redirige a
   `www`, pero `www` no tiene registro DNS. Se resuelve en la fase 5.
+- Folios: P01 LicitIA, P02 Homelab, P03 argos-board (chips de la tarjeta), P04 Estado CEC, P05 Vida en
+  Órbita, P06 Solarired. P07 reservado (fuera del repo hasta confirmarse).
+- LicitIA figura como "Sustituido" sin nombrar a su sucesor (BidPilot CL), que no se publica por ahora.
+- Práctica en el Software Factory Lab: profesional, jun – dic 2026.
+- Contacto público: correo, GitHub y LinkedIn. Sin teléfono.
+- Astro 6.4 (Astro 7 pide Node ≥ 22.23.4; el equipo tiene 22.22.1).
+- PDF del CV y STL de la tarjeta se generan en local con Docker y se versionan en `public/`, porque el
+  build de Cloudflare Pages no tiene Chromium ni OpenSCAD.

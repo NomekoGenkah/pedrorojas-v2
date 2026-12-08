@@ -1,0 +1,28 @@
+codigo: P04
+nombre: Estado CEC
+publicar: true
+tarjeta: false
+estado: pendiente
+materia:
+  es: Estado en vivo de la sala del centro de estudiantes de Ingeniería en Computación (ULS), con bot de Telegram.
+  en: Live status of the Computer Engineering student centre room (ULS), with a Telegram bot.
+rol:
+  es: Desarrollo completo
+  en: Full development
+periodo:
+  es: ago 2026, según el historial del repositorio
+  en: Aug 2026, per the repository history
+resumen:
+  es: >-
+    Una web pública dice si la sala está abierta, cerrada, en reunión o en evento, y el centro de
+    estudiantes cambia ese estado desde Telegram. Cada cambio queda registrado. Los estudiantes
+    pueden pedir el espacio desde un formulario. Corre completo en planes gratuitos.
+  en: >-
+    A public page shows whether the room is open, closed, in a meeting or hosting an event, and the
+    student centre changes that state from Telegram. Every change is logged. Students can request
+    the room through a form. It runs entirely on free plans.
+nota_estado:
+  es: "TODO: ¿está en uso hoy?"
+  en: "TODO: is it in use today?"
+stack: [FastAPI, PostgreSQL (Neon), Telegram Bot API, React, Vercel]
+enlaces: []

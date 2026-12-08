@@ -1,0 +1,10 @@
+---
+import Ficha from "../../components/Ficha.astro";
+import { foliosPublicos } from "../../lib/datos";
+
+export async function getStaticPaths() {
+  const folios = await foliosPublicos();
+  return folios.map((f) => ({ params: { codigo: f.codigo.toLowerCase() }, props: { codigo: f.codigo } }));
+}
+---
+<Ficha lang="es" codigo={Astro.props.codigo} />

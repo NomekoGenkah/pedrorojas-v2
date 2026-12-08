@@ -1,0 +1,31 @@
+codigo: P01
+nombre: LicitIA
+publicar: true
+tarjeta: true
+estado: sustituido
+materia:
+  es: Revisión de licitaciones de ChileCompra con un modelo de lenguaje local.
+  en: Screening Chilean public tenders (ChileCompra) with a local language model.
+rol:
+  es: Desarrollo completo
+  en: Full development
+periodo:
+  es: jul – oct 2026, según el historial del repositorio
+  en: Jul – Oct 2026, per the repository history
+resumen:
+  es: >-
+    Trae las licitaciones desde la API de ChileCompra, las resume con un LLM que corre en la misma
+    máquina (Ollama) y las compara contra un perfil declarado para decir cuáles conviene revisar.
+    Incluye preguntas sobre los documentos subidos (RAG) y un panel de cierres próximos. Nada se
+    envía a una API de IA en la nube.
+  en: >-
+    Pulls tenders from the ChileCompra API, summarises them with an LLM running on the same machine
+    (Ollama) and matches them against a declared profile to flag which ones are worth reading.
+    Includes questions over uploaded documents (RAG) and a panel of upcoming deadlines. Nothing is
+    sent to a cloud AI API.
+nota_estado:
+  es: Sustituido por una versión posterior que todavía no se publica.
+  en: Superseded by a later version that is not public yet.
+stack: [Node.js, TypeScript, Express, React, PostgreSQL, pgvector, Prisma, Ollama, Docker]
+enlaces:
+  - { texto: { es: Repositorio, en: Repository }, url: "https://github.com/NomekoGenkah/liticia" }

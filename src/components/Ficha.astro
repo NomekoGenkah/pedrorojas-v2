@@ -1,0 +1,147 @@
+---
+import Portal from "../layouts/Portal.astro";
+import Sello from "./Sello.astro";
+import Valor from "./Valor.astro";
+import { foliosPublicos } from "../lib/datos";
+import { estados, ruta, t, ui, type Lang } from "../lib/i18n";
+
+interface Props { lang: Lang; codigo: string }
+const { lang, codigo } = Astro.props;
+const s = ui[lang];
+const folios = await foliosPublicos();
+const i = folios.findIndex((f) => f.codigo === codigo);
+const f = folios[i]!;
+const ant = folios[i - 1];
+const sig = folios[i + 1];
+const enlaceFolio = (c: string) => ruta(`/folio/${c.toLowerCase()}`, lang);
+const notaEstado = f.nota_estado ? t(f.nota_estado, lang) : estados[f.estado].nota[lang];
+---
+
+<Portal lang={lang} titulo={`${f.codigo} ${f.nombre} · pedrorojas.cl`} descripcion={t(f.materia, lang)}>
+  <article class="ficha-folio">
+    <p class="miga"><a href={`${ruta("/", lang)}#folios`}>{s.volver}</a> / {f.codigo}</p>
+
+    <header class="encabezado">
+      <p class="codigo" aria-hidden="true">{f.codigo}</p>
+      <h1>
+        <span class="visually-hidden">{s.colFolio} {f.codigo}: </span>{f.nombre}
+      </h1>
+      <p class="materia"><Valor texto={t(f.materia, lang)} lang={lang} /></p>
+    </header>
+
+    <dl class="campos">
+      <div>
+        <dt>{s.estado}</dt>
+        <dd>
+          <Sello estado={f.estado} lang={lang} />
+          <span class="campos__nota"><Valor texto={notaEstado} lang={lang} /></span>
+        </dd>
+      </div>
+      <div><dt>{s.rol}</dt><dd><Valor texto={t(f.rol, lang)} lang={lang} /></dd></div>
+      <div><dt>{s.periodo}</dt><dd><Valor texto={t(f.periodo, lang)} lang={lang} /></dd></div>
+      <div><dt>{s.resumen}</dt><dd class="campos__texto"><Valor texto={t(f.resumen, lang)} lang={lang} /></dd></div>
+      <div>
+        <dt>{s.antecedentes}</dt>
+        <dd class="mono">
+          {f.stack.length ? f.stack.map((x, k) => <><Valor texto={x} lang={lang} />{k < f.stack.length - 1 && ", "}</>) : "—"}
+        </dd>
+      </div>
+      <div>
+        <dt>{s.enlaces}</dt>
+        <dd>
+          {f.enlaces.length ? (
+            <ul class="enlaces">{f.enlaces.map((e) => <li><a href={e.url}>{t(e.texto, lang)}</a></li>)}</ul>
+          ) : (
+            <span class="campos__nota">{s.sinEnlaces}</span>
+          )}
+        </dd>
+      </div>
+    </dl>
+
+    <nav class="paginas" aria-label={lang === "es" ? "Otros folios" : "Other records"}>
+      {ant ? <a rel="prev" href={enlaceFolio(ant.codigo)}>{s.anterior}: <span class="mono">{ant.codigo}</span> {ant.nombre}</a> : <span />}
+      {sig && <a rel="next" href={enlaceFolio(sig.codigo)}>{s.siguiente}: <span class="mono">{sig.codigo}</span> {sig.nombre}</a>}
+    </nav>
+  </article>
+</Portal>
+
+<style>
+  .ficha-folio {
+    max-width: 52rem;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 0;
+  }
+
+  .miga {
+    font: 400 var(--t-1) / 1.4 var(--mono);
+    color: var(--gris);
+  }
+
+  .encabezado {
+    margin-top: 2.5rem;
+    padding-bottom: 2rem;
+    border-bottom: 2px solid var(--tinta);
+  }
+
+  .codigo {
+    font: 700 clamp(4rem, 16vw, 8rem) / 0.85 var(--mono);
+    color: var(--rojo);
+    letter-spacing: -0.04em;
+  }
+
+  h1 {
+    font-size: var(--t4);
+    margin-top: 0.75rem;
+  }
+
+  .materia {
+    font-size: var(--t1);
+    margin-top: 0.75rem;
+    max-width: var(--medida);
+  }
+
+  .campos > div {
+    display: grid;
+    grid-template-columns: 13rem 1fr;
+    gap: 1rem;
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--linea);
+  }
+
+  .campos dt {
+    font: 400 var(--t-1) / 1.9 var(--mono);
+    color: var(--gris);
+  }
+
+  .campos dd {
+    margin: 0;
+    max-width: var(--medida);
+  }
+
+  .campos__nota {
+    display: block;
+    margin-top: 0.5rem;
+    color: var(--gris);
+  }
+
+  .enlaces {
+    list-style: none;
+    padding: 0;
+  }
+
+  @media (max-width: 34rem) {
+    .campos > div {
+      grid-template-columns: 1fr;
+      gap: 0.25rem;
+    }
+  }
+
+  .paginas {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 2.5rem;
+    font-size: var(--t-1);
+  }
+</style>
