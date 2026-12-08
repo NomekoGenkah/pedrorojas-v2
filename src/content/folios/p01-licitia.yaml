@@ -29,3 +29,108 @@ nota_estado:
 stack: [Node.js, TypeScript, Express, React, PostgreSQL, pgvector, Prisma, Ollama, Docker]
 enlaces:
   - { texto: { es: Repositorio, en: Repository }, url: "https://github.com/NomekoGenkah/liticia" }
+tecnica:
+  diagrama:
+    nodos:
+      - { id: web, etiqueta: Frontend React, col: 0, fila: 0 }
+      - { id: api, etiqueta: Backend Express, col: 1, fila: 0 }
+      - { id: cron, etiqueta: Scheduler node-cron, col: 1, fila: 1 }
+      - { id: cc, etiqueta: API ChileCompra, col: 2, fila: 1, tipo: externo }
+      - { id: llm, etiqueta: Ollama (LLM local), col: 2, fila: 0 }
+      - { id: db, etiqueta: PostgreSQL + pgvector, col: 2, fila: 2, tipo: datos }
+    enlaces:
+      - { de: web, a: api, etiqueta: REST + SSE }
+      - { de: api, a: cc, etiqueta: HTTP }
+      - { de: cron, a: cc, etiqueta: { es: ingesta, en: ingest } }
+      - { de: api, a: llm, etiqueta: streaming }
+      - { de: api, a: db, etiqueta: Prisma }
+  decisiones:
+    - titulo:
+        es: Los anexos se suben a mano; no se automatiza la descarga
+        en: Attachments are uploaded by hand; downloading is not automated
+      detalle:
+        es: >-
+          La lista de documentos del portal está protegida por reCAPTCHA. Saltarlo con un navegador
+          automatizado o un servicio externo rompe los términos del sitio y no es confiable, así que se
+          descartó: el usuario descarga los anexos como cualquier persona y los sube.
+        en: >-
+          The portal's document list is protected by reCAPTCHA. Getting past it with an automated
+          browser or a third-party service breaks the site's terms and is unreliable, so it was ruled
+          out: the user downloads attachments like anyone else and uploads them.
+    - titulo:
+        es: Pre-filtro por segmento UNSPSC, no por código exacto
+        en: Pre-filter by UNSPSC segment, not by exact code
+      detalle:
+        es: >-
+          Con datos reales, los organismos clasifican mal lo cercano: un servicio de Jira aparece como
+          "paquetes de software de oficina". El segmento (dos primeros dígitos) deja pasar eso y aún
+          ahorra inferencia en lo claramente ajeno. Va después del detalle y no en la ingesta, porque
+          la categoría solo llega en la consulta de detalle, que es el recurso escaso.
+        en: >-
+          On real data, agencies misclassify nearby things: a Jira service shows up as "office software
+          packages". The segment (first two digits) lets that through while still saving inference on
+          obviously unrelated tenders. It runs after the detail call, not at ingestion, because the
+          category only comes with the detail request, which is the scarce resource.
+    - titulo:
+        es: Sin índice vectorial en el RAG
+        en: No vector index for RAG
+      detalle:
+        es: >-
+          Toda búsqueda filtra por licitación y pgvector filtra después del índice: con HNSW podía
+          devolver cero resultados para la licitación consultada. El índice común por licitación ya deja
+          pocas decenas de filas, y sobre eso la búsqueda exacta basta. Las fuentes de cada respuesta
+          salen de esa búsqueda, no de lo que diga el modelo.
+        en: >-
+          Every search filters by tender and pgvector filters after the index: with HNSW it could return
+          zero results for the tender being asked about. The regular per-tender index already narrows it
+          to a few dozen rows, where an exact search is enough. Each answer's sources come from that
+          search, not from what the model says.
+    - titulo:
+        es: El código del dominio queda en español
+        en: Domain code stays in Spanish
+      detalle:
+        es: >-
+          "Licitación" es un instrumento legal chileno, no un sinónimo de tender, y codigoExterno viaja
+          igual desde la API hasta la interfaz. Traducirlo cortaría esa búsqueda de punta a punta; la
+          documentación en inglés resolvía lo mismo con mucho menos esfuerzo.
+        en: >-
+          "Licitación" is a specific Chilean legal instrument, not a synonym for tender, and
+          codigoExterno travels unchanged from the API to the UI. Translating it would break that
+          end-to-end search; English documentation solved the same problem for a fraction of the work.
+  fallos:
+    - sintoma:
+        es: El chat sobre documentos respondía genérico o inventaba
+        en: Document chat answered generically or made things up
+      causa:
+        es: Ollama trunca en silencio el prompt a 4096 tokens y el real medía unos 5000; se perdían el prompt de sistema y los fragmentos más relevantes.
+        en: Ollama silently truncates the prompt to 4096 tokens and the real one was about 5000; the system prompt and the most relevant fragments were dropped.
+      arreglo:
+        es: Contexto explícito de 8192 tokens, configurable.
+        en: Explicit, configurable 8192-token context.
+    - sintoma:
+        es: El panel de progreso se congelaba a los 5 minutos exactos, sin errores en los logs
+        en: The progress panel froze after exactly 5 minutes, with no errors in the logs
+      causa:
+        es: El límite por defecto de Node para una petición (300 s) cortaba el stream SSE, que dura lo que dura el lote.
+        en: Node's default request timeout (300 s) cut the SSE stream, which lasts as long as the batch.
+      arreglo:
+        es: Sin límite para esa conexión y sin compresión, que también habría retenido el stream.
+        en: No timeout for that connection and no compression, which would also have buffered the stream.
+    - sintoma:
+        es: La interfaz decía "matching iniciado" y no pasaba nada
+        en: The UI said "matching started" and nothing happened
+      causa:
+        es: Sin perfil configurado, el error moría dentro de un .catch después de responder 202.
+        en: With no profile configured, the error died inside a .catch after the 202 response.
+      arreglo:
+        es: Validar y planificar antes de crear la corrida.
+        en: Validate and plan before creating the run.
+    - sintoma:
+        es: Una cancelación quedaba registrada como falla
+        en: A cancellation was recorded as a failure
+      causa:
+        es: El catch guardaba cualquier error como fallido y gastaba un intento.
+        en: The catch stored any error as failed and spent an attempt.
+      arreglo:
+        es: La cancelación es su propio tipo de error y devuelve la licitación a la cola.
+        en: Cancellation is its own error type and puts the tender back in the queue.

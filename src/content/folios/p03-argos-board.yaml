@@ -24,3 +24,80 @@ resumen:
 stack: [Rust, JavaScript, xterm.js, gridstack.js]
 enlaces:
   - { texto: { es: Repositorio, en: Repository }, url: "https://github.com/NomekoGenkah/argos-board" }
+tecnica:
+  diagrama:
+    nodos:
+      - { id: w1, etiqueta: run -- claude, col: 0, fila: 0 }
+      - { id: w2, etiqueta: run -- opencode, col: 0, fila: 1 }
+      - { id: w3, etiqueta: run -- codex, col: 0, fila: 2 }
+      - { id: srv, etiqueta: argos-board serve, col: 1, fila: 1 }
+      - { id: nav, etiqueta: { es: Navegador, en: Browser }, col: 2, fila: 0, tipo: externo }
+      - { id: cel, etiqueta: { es: Celular emparejado, en: Paired phone }, col: 2, fila: 2, tipo: externo }
+    enlaces:
+      - { de: w1, a: srv }
+      - { de: w2, a: srv, etiqueta: { es: eventos, en: events } }
+      - { de: w3, a: srv }
+      - { de: srv, a: nav, etiqueta: WebSocket }
+      - { de: srv, a: cel, etiqueta: token }
+  decisiones:
+    - titulo:
+        es: Un wrapper transparente por agente
+        en: One transparent wrapper per agent
+      detalle:
+        es: >-
+          Cada agente corre dentro de un PTY y su salida alimenta un emulador de terminal, así el
+          tablero ve la pantalla real. Si el servidor no está, el agente funciona igual: el wrapper
+          reintenta en segundo plano sin ensuciar la salida.
+        en: >-
+          Each agent runs inside a PTY whose output feeds a terminal emulator, so the board sees the
+          real screen. If the server is down the agent works the same: the wrapper retries in the
+          background without polluting the output.
+    - titulo:
+        es: Patrones calibrados con pantallas reales, no inventados
+        en: Patterns calibrated on real screens, not made up
+      detalle:
+        es: >-
+          Detectar "espera una respuesta" o "pide permiso" es la parte frágil. Un modo de volcado guarda
+          la pantalla en cada cambio de estado, y los perfiles por agente se ajustaron contra esas
+          capturas. Hay histéresis para no saltar de estado por parpadeos.
+        en: >-
+          Detecting "waiting for an answer" or "asking for permission" is the fragile part. A dump mode
+          saves the screen on each state change, and per-agent profiles were tuned against those
+          captures. Hysteresis keeps flickers from flipping the state.
+    - titulo:
+        es: Escribir en un agente equivale a ejecutar comandos
+        en: Typing into an agent is running commands
+      detalle:
+        es: >-
+          Por eso la página necesita un token de control que viaja en el fragmento de la URL (no sale en
+          las peticiones), el navegador nunca manda bytes crudos, solo texto o teclas de una lista
+          cerrada, y nunca escucha en todas las interfaces ni en direcciones públicas.
+        en: >-
+          So the page needs a control token carried in the URL fragment (it never travels in requests),
+          the browser never sends raw bytes, only text or keys from a closed list, and the server never
+          listens on all interfaces or public addresses.
+    - titulo:
+        es: Un solo binario con la página adentro
+        en: A single binary with the page inside
+      detalle:
+        es: Sin paso de build de frontend ni dependencias al instalar; la página va embebida.
+        en: No frontend build step and nothing else to install; the page is embedded.
+  fallos:
+    - sintoma:
+        es: Un agente nunca aparecía como inactivo
+        en: One agent never showed as idle
+      causa:
+        es: La actividad se medía por bytes, y ese agente emite bytes sin parar mientras espera (cursor, redibujos idénticos).
+        en: Activity was measured in bytes, and that agent emits bytes nonstop while waiting (cursor, identical redraws).
+      arreglo:
+        es: Medir cambios en el texto visible de la pantalla emulada, no bytes.
+        en: Measure changes in the emulated screen's visible text, not bytes.
+    - sintoma:
+        es: El enlace con el token de control aparecía en las líneas de un agente
+        en: The link carrying the control token showed up in an agent's lines
+      causa:
+        es: La salida se reenviaba sin filtrar.
+        en: Output was forwarded unfiltered.
+      arreglo:
+        es: El token se redacta antes de mostrar la salida.
+        en: The token is redacted before the output is shown.

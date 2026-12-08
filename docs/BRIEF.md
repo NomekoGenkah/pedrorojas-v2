@@ -41,8 +41,8 @@ el STL listo para imprimir, alternativa estática sin WebGL, usable en móvil y 
 
 0. Preguntas, estructura y plan ✔
 1. Tarjeta en OpenSCAD + pieza de prueba del QR ✔
-2. Vista pública + CV (web y PDF)
-3. Vista técnica
+2. Vista pública + CV (web y PDF) ✔
+3. Vista técnica ✔
 4. Visor 3D y descarga del STL
 5. Deploy en pedrorojas.cl
 
@@ -62,3 +62,7 @@ el STL listo para imprimir, alternativa estática sin WebGL, usable en móvil y 
 - Astro 6.4 (Astro 7 pide Node ≥ 22.23.4; el equipo tiene 22.22.1).
 - PDF del CV y STL de la tarjeta se generan en local con Docker y se versionan en `public/`, porque el
   build de Cloudflare Pages no tiene Chromium ni OpenSCAD.
+- Vista técnica en `/tecnica/`: rack con todos los folios y una unidad por proyecto (diagrama generado
+  desde el YAML, decisiones y qué falló, con datos de los PLAN/README/historial de cada repo). Paleta de
+  consola con las mismas variables CSS. `scripts/verificar-tecnica.mjs` hace fallar el build si aparece
+  una IP, `localhost`, un `host:puerto` o un dominio interno en cualquier página.

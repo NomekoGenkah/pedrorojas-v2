@@ -1,0 +1,233 @@
+---
+import Portal from "../layouts/Portal.astro";
+import Diagrama from "./Diagrama.astro";
+import Led from "./Led.astro";
+import Valor from "./Valor.astro";
+import { foliosPublicos } from "../lib/datos";
+import { ruta, t, ui, type Lang } from "../lib/i18n";
+
+interface Props { lang: Lang; codigo: string }
+const { lang, codigo } = Astro.props;
+const s = ui[lang];
+const folios = await foliosPublicos();
+const i = folios.findIndex((f) => f.codigo === codigo);
+const f = folios[i]!;
+const ant = folios[i - 1];
+const sig = folios[i + 1];
+const tec = f.tecnica;
+const enlace = (c: string) => ruta(`/tecnica/${c.toLowerCase()}`, lang);
+---
+
+<Portal lang={lang} vista="tecnica" titulo={`${f.codigo} ${f.nombre} · ${s.tecnica} · pedrorojas.cl`} descripcion={t(f.materia, lang)}>
+  <article class="unidad-det">
+    <p class="miga"><a href={ruta("/tecnica", lang)}>{s.rack}</a> / {f.codigo}</p>
+
+    <header class="cabeza">
+      <p class="codigo" aria-hidden="true">{f.codigo}</p>
+      <div>
+        <h1><span class="visually-hidden">{f.codigo}: </span>{f.nombre}</h1>
+        <p class="meta">
+          <Led estado={f.estado} lang={lang} />
+          <span class="stack">{f.stack.map((x, k) => <><Valor texto={x} lang={lang} />{k < f.stack.length - 1 && " · "}</>)}</span>
+        </p>
+        <p class="publica"><a href={ruta(`/folio/${f.codigo.toLowerCase()}`, lang)}>{s.fichaPublica}</a></p>
+      </div>
+    </header>
+
+    {!tec && <p class="vacio"><Valor texto={s.sinTecnica} lang={lang} /></p>}
+
+    {tec?.diagrama && (
+      <section aria-labelledby="h-arq">
+        <h2 id="h-arq">{s.arquitectura}</h2>
+        <Diagrama nodos={tec.diagrama.nodos} enlaces={tec.diagrama.enlaces} lang={lang} titulo={`${s.arquitectura} ${f.nombre}`} />
+      </section>
+    )}
+
+    {tec && tec.decisiones.length > 0 && (
+      <section aria-labelledby="h-dec">
+        <h2 id="h-dec">{s.decisiones}</h2>
+        <ol class="decisiones">
+          {tec.decisiones.map((d) => (
+            <li>
+              <h3>{t(d.titulo, lang)}</h3>
+              <p>{t(d.detalle, lang)}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
+
+    {tec && tec.fallos.length > 0 && (
+      <section aria-labelledby="h-fal">
+        <h2 id="h-fal">{s.fallos}</h2>
+        <ol class="fallos">
+          {tec.fallos.map((x) => (
+            <li>
+              <dl>
+                <div class="l-sintoma"><dt>{s.sintoma}</dt><dd>{t(x.sintoma, lang)}</dd></div>
+                <div class="l-causa"><dt>{s.causa}</dt><dd>{t(x.causa, lang)}</dd></div>
+                <div class="l-arreglo"><dt>{s.arreglo}</dt><dd>{t(x.arreglo, lang)}</dd></div>
+              </dl>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
+
+    <nav class="paginas" aria-label={lang === "es" ? "Otras unidades" : "Other units"}>
+      {ant ? <a rel="prev" href={enlace(ant.codigo)}>{s.anterior}: <span class="mono">{ant.codigo}</span> {ant.nombre}</a> : <span />}
+      {sig && <a rel="next" href={enlace(sig.codigo)}>{s.siguiente}: <span class="mono">{sig.codigo}</span> {sig.nombre}</a>}
+    </nav>
+  </article>
+</Portal>
+
+<style>
+  .unidad-det {
+    max-width: 60rem;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 0;
+  }
+
+  .miga {
+    font: 400 var(--t-1) / 1.4 var(--mono);
+    color: var(--gris);
+  }
+
+  .cabeza {
+    display: flex;
+    gap: 1.5rem;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    margin-top: 2rem;
+    padding-bottom: 1.75rem;
+    border-bottom: 1px solid var(--linea);
+  }
+
+  .codigo {
+    font: 700 clamp(3.5rem, 12vw, 6rem) / 0.85 var(--mono);
+    color: var(--rojo);
+    letter-spacing: -0.04em;
+  }
+
+  h1 {
+    font-size: var(--t3);
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.25rem;
+    margin-top: 0.6rem;
+    align-items: center;
+  }
+
+  .stack {
+    font: 400 var(--t-1) / 1.4 var(--mono);
+    color: var(--gris);
+  }
+
+  .publica {
+    font: 400 var(--t-1) / 1.4 var(--mono);
+    margin-top: 0.5rem;
+  }
+
+  .vacio {
+    margin-top: 2.5rem;
+  }
+
+  section {
+    margin-top: 3rem;
+  }
+
+  h2 {
+    font-size: var(--t2);
+    margin-bottom: 1.25rem;
+  }
+
+  .decisiones {
+    padding: 0;
+    list-style: none;
+    counter-reset: d;
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .decisiones li {
+    counter-increment: d;
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    max-width: 46rem;
+  }
+
+  .decisiones li::before {
+    content: "D" counter(d);
+    font: 700 var(--t-1) / 1.9 var(--mono);
+    color: var(--rojo);
+    grid-row: span 2;
+  }
+
+  h3 {
+    font: 600 var(--t0) / 1.4 var(--sans);
+  }
+
+  .decisiones p {
+    color: var(--gris);
+    margin-top: 0.3rem;
+  }
+
+  /* Qué falló: como un registro de incidentes */
+  .fallos {
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 1rem;
+  }
+
+  .fallos li {
+    background: var(--papel-hondo);
+    border-left: 3px solid var(--rojo);
+    padding: 1rem 1.25rem;
+    border-radius: 0 3px 3px 0;
+  }
+
+  .fallos dl > div {
+    display: grid;
+    grid-template-columns: 6rem 1fr;
+    gap: 1rem;
+    max-width: 48rem;
+  }
+
+  .fallos dl > div + div {
+    margin-top: 0.4rem;
+  }
+
+  .fallos dt {
+    font: 400 var(--t-1) / 1.9 var(--mono);
+    color: var(--gris);
+  }
+
+  .fallos dd {
+    margin: 0;
+  }
+
+  .l-sintoma dd {
+    font-weight: 600;
+  }
+
+  @media (max-width: 34rem) {
+    .fallos dl > div,
+    .decisiones li {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+
+  .paginas {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 3rem;
+    font-size: var(--t-1);
+  }
+</style>

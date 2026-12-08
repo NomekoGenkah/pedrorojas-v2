@@ -1,0 +1,10 @@
+---
+import Unidad from "../../../components/Unidad.astro";
+import { foliosPublicos } from "../../../lib/datos";
+
+export async function getStaticPaths() {
+  const folios = await foliosPublicos();
+  return folios.map((f) => ({ params: { codigo: f.codigo.toLowerCase() }, props: { codigo: f.codigo } }));
+}
+---
+<Unidad lang="en" codigo={Astro.props.codigo} />

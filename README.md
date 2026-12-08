@@ -10,7 +10,7 @@ Sitio personal de Pedro Rojas y la tarjeta PCB impresa en 3D que apunta a él.
 ```sh
 npm install
 npm run dev        # desarrollo
-npm run build      # sitio estático en dist/ + lista de datos pendientes (TODO)
+npm run build      # sitio en dist/; falla si hay IPs, puertos o dominios internos; lista los TODO
 npm run cv         # build + PDF del CV (es/en) en public/; falla si no cabe en una página
 npm run a11y       # axe-core WCAG 2.1 AA sobre todas las páginas, escritorio y móvil
 npm run capturas   # capturas de revisión en capturas/ y aviso de scroll horizontal

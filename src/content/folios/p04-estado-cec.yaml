@@ -26,3 +26,66 @@ nota_estado:
   en: "TODO: is it in use today?"
 stack: [FastAPI, PostgreSQL (Neon), Telegram Bot API, React, Vercel]
 enlaces: []
+tecnica:
+  diagrama:
+    nodos:
+      - { id: web, etiqueta: Web React, col: 0, fila: 0 }
+      - { id: tg, etiqueta: Telegram, col: 0, fila: 1, tipo: externo }
+      - { id: api, etiqueta: FastAPI serverless, col: 1, fila: 0 }
+      - { id: db, etiqueta: PostgreSQL (Neon), col: 2, fila: 0, tipo: datos }
+    enlaces:
+      - { de: web, a: api, etiqueta: REST }
+      - { de: tg, a: api, etiqueta: webhook }
+      - { de: api, a: db, etiqueta: SQLAlchemy }
+  decisiones:
+    - titulo:
+        es: Backend sin estado; la sesión del bot vive en la base
+        en: Stateless backend; the bot session lives in the database
+      detalle:
+        es: >-
+          Entre dos mensajes de Telegram la función serverless puede haber muerto y vuelto a nacer, así
+          que no hay memoria, colas ni Redis: la sesión se guarda en Postgres.
+        en: >-
+          Between two Telegram messages the serverless function may have died and restarted, so there
+          is no memory, queue or Redis: the session is stored in Postgres.
+    - titulo:
+        es: Conexión agrupada y sin pool propio
+        en: Pooled endpoint and no local pool
+      detalle:
+        es: >-
+          La conexión directa abre una por invocación y agota el plan gratuito; se usa el endpoint
+          agrupado de Neon y NullPool, para no dejar conexiones colgadas entre invocaciones.
+        en: >-
+          A direct connection opens one per invocation and exhausts the free plan; it uses Neon's
+          pooled endpoint and NullPool, so no connections are left hanging between invocations.
+    - titulo:
+        es: Ningún cambio de estado sin registro
+        en: No state change without a record
+      detalle:
+        es: Una sola función cambia el estado y escribe el registro en la misma transacción.
+        en: A single function changes the state and writes the log entry in the same transaction.
+    - titulo:
+        es: Fechas en UTC, validadas contra el "hoy" chileno
+        en: Dates in UTC, validated against Chile's "today"
+      detalle:
+        es: Se guarda en UTC y se muestra en hora de Santiago; el formulario valida contra la fecha local.
+        en: Stored in UTC and shown in Santiago time; the form validates against the local date.
+  fallos:
+    - sintoma:
+        es: La primera carga de la madrugada tarda segundos
+        en: The first load in the early morning takes seconds
+      causa:
+        es: El plan gratuito de Neon suspende la base tras unos minutos sin uso.
+        en: Neon's free plan suspends the database after a few idle minutes.
+      arreglo:
+        es: No se arregla (costaría dinero); la web muestra un esqueleto mientras carga.
+        en: Not fixed (it would cost money); the page shows a skeleton while loading.
+    - sintoma:
+        es: Desactivar a alguien no le quita el acceso
+        en: Deactivating someone does not revoke their access
+      causa:
+        es: La contraseña de la directiva es compartida; la lista de admins solo sirve para identificar quién hizo cada cambio.
+        en: The board password is shared; the admin list only identifies who made each change.
+      arreglo:
+        es: "Pendiente: hoy se resuelve cambiando la clave cuando cambia la directiva."
+        en: "Pending: today it is handled by changing the password when the board changes."

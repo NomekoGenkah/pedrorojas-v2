@@ -1,0 +1,172 @@
+---
+import Portal from "../layouts/Portal.astro";
+import Led from "./Led.astro";
+import Valor from "./Valor.astro";
+import { foliosPublicos } from "../lib/datos";
+import { ruta, t, ui, type Lang } from "../lib/i18n";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = ui[lang];
+const folios = await foliosPublicos();
+---
+
+<Portal lang={lang} vista="tecnica" titulo={`${s.rack} · pedrorojas.cl`} descripcion={s.rackIntro}>
+  <div class="tecnica">
+    <h1>{s.rack}</h1>
+    <p class="intro">{s.rackIntro}</p>
+
+    <ol class="rack">
+      {folios.map((f, i) => (
+        <li class="unidad">
+          <span class="riel" aria-hidden="true">U{i + 1}</span>
+          <div class="frente">
+            <div class="frente__id">
+              <span class="codigo">{f.codigo}</span>
+              <Led estado={f.estado} lang={lang} />
+            </div>
+            <div class="frente__cuerpo">
+              <h2><a href={ruta(`/tecnica/${f.codigo.toLowerCase()}`, lang)}>{f.nombre}</a></h2>
+              <p><Valor texto={t(f.materia, lang)} lang={lang} /></p>
+            </div>
+            <ul class="puertos" aria-label={s.antecedentes}>
+              {f.stack.map((x) => <li><Valor texto={x} lang={lang} /></li>)}
+            </ul>
+          </div>
+          <span class="riel" aria-hidden="true">U{i + 1}</span>
+        </li>
+      ))}
+    </ol>
+  </div>
+</Portal>
+
+<style>
+  .tecnica {
+    max-width: var(--ancho);
+    margin: 0 auto;
+    padding: 3rem 1.25rem 0;
+  }
+
+  h1 {
+    font-size: var(--t4);
+  }
+
+  .intro {
+    max-width: var(--medida);
+    color: var(--gris);
+    margin: 1rem 0 2.5rem;
+  }
+
+  .rack {
+    list-style: none;
+    padding: 0;
+    border: 1px solid var(--linea);
+    border-radius: 4px;
+    background: var(--papel-hondo);
+  }
+
+  .unidad {
+    display: grid;
+    grid-template-columns: 2.75rem 1fr 2.75rem;
+  }
+
+  .unidad + .unidad {
+    border-top: 1px solid var(--linea);
+  }
+
+  /* Rieles laterales con la numeración de unidades */
+  .riel {
+    display: grid;
+    place-items: center;
+    font: 400 0.7rem / 1 var(--mono);
+    color: var(--gris);
+    background:
+      radial-gradient(circle, var(--papel) 0.22rem, transparent 0.24rem) 50% 30% / 100% 50% repeat-y,
+      var(--papel-hondo);
+  }
+
+  .riel:first-child {
+    border-right: 1px solid var(--linea);
+  }
+
+  .riel:last-child {
+    border-left: 1px solid var(--linea);
+  }
+
+  .frente {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr) minmax(0, 18rem);
+    gap: 1.5rem;
+    align-items: center;
+    padding: 1.1rem 1.25rem;
+    background: var(--papel);
+  }
+
+  .frente__id {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .codigo {
+    font: 700 var(--t3) / 1 var(--mono);
+    color: var(--rojo);
+  }
+
+  h2 {
+    font-size: var(--t1);
+  }
+
+  h2 a {
+    color: var(--tinta);
+  }
+
+  .frente__cuerpo p {
+    color: var(--gris);
+    margin-top: 0.3rem;
+    font-size: var(--t-1);
+    max-width: 36rem;
+  }
+
+  /* El stack como etiquetas de puerto */
+  .puertos {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    justify-content: flex-end;
+  }
+
+  .puertos li {
+    font: 400 0.72rem / 1 var(--mono);
+    padding: 0.35em 0.5em;
+    border: 1px solid var(--linea);
+    border-radius: 2px;
+    color: var(--tinta);
+  }
+
+  @media (max-width: 52rem) {
+    .frente {
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+    .frente__id {
+      grid-auto-flow: column;
+      justify-content: start;
+      align-items: center;
+      gap: 1rem;
+    }
+    .puertos {
+      justify-content: flex-start;
+    }
+  }
+
+  @media (max-width: 34rem) {
+    .unidad {
+      grid-template-columns: 1.6rem 1fr;
+    }
+    .riel:last-child {
+      display: none;
+    }
+  }
+</style>

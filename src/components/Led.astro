@@ -1,0 +1,43 @@
+---
+// LED de estado de una unidad del rack. El texto del estado va al lado, el LED es decorativo.
+import { estados, type Lang } from "../lib/i18n";
+interface Props { estado: keyof typeof estados; lang: Lang }
+const { estado, lang } = Astro.props;
+---
+<span class="estado-led" data-estado={estado}><span class="led" aria-hidden="true"></span>{estados[estado][lang]}</span>
+
+<style>
+  .estado-led {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55em;
+    font: 400 var(--t-1) / 1.2 var(--mono);
+    color: var(--gris);
+    white-space: nowrap;
+  }
+
+  .led {
+    width: 0.7em;
+    height: 0.7em;
+    border-radius: 50%;
+    border: 1.5px solid var(--rojo);
+  }
+
+  [data-estado="vigente"] .led {
+    background: var(--rojo);
+    box-shadow: 0 0 0.6em color-mix(in srgb, var(--rojo) 70%, transparent);
+  }
+
+  [data-estado="en-tramite"] .led {
+    background: linear-gradient(90deg, var(--rojo) 50%, transparent 50%);
+  }
+
+  [data-estado="sustituido"] .led {
+    border-color: var(--gris);
+  }
+
+  [data-estado="pendiente"] .led {
+    border-style: dashed;
+    border-color: #e0b341;
+  }
+</style>

@@ -11,7 +11,7 @@ const vistas = [
 ];
 for (const [nombre, viewport] of vistas) {
   const p = await b.newPage({ viewport, deviceScaleFactor: viewport.deviceScaleFactor ?? 1 });
-  for (const [ruta, id] of [["/", "inicio"], ["/folio/p01/", "p01"], ["/folio/p02/", "p02"], ["/cv/", "cv"], ["/en/", "en"]]) {
+  for (const [ruta, id] of [["/", "inicio"], ["/folio/p01/", "p01"], ["/folio/p02/", "p02"], ["/cv/", "cv"], ["/en/", "en"], ["/tecnica/", "rack"], ["/tecnica/p01/", "t-p01"], ["/tecnica/p02/", "t-p02"], ["/en/tecnica/p03/", "t-p03-en"]]) {
     await p.goto(url + ruta, { waitUntil: "networkidle" });
     const sobra = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     if (sobra > 0) console.error(`✗ ${nombre} ${ruta}: ${sobra}px de scroll horizontal`);

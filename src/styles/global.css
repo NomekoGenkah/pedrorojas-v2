@@ -33,6 +33,17 @@
   color-scheme: light;
 }
 
+/* Vista técnica: consola. Mismos nombres de variable, otros valores. */
+[data-vista="tecnica"] {
+  --papel: #1c1a18;
+  --papel-hondo: #26231f;
+  --tinta: #ebe4d4;
+  --gris: #a89f8f;
+  --linea: #3b3631;
+  --rojo: #ff6b7d; /* rojo de LED sobre fondo oscuro */
+  color-scheme: dark;
+}
+
 *,
 *::before,
 *::after {

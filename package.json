@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/todos.mjs",
+    "build": "astro build && node scripts/verificar-tecnica.mjs && node scripts/todos.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "cv": "astro build && docker run --rm --ipc=host -u $(id -u):$(id -g) -e HOME=/tmp -v \"$PWD\":/work -w /work mcr.microsoft.com/playwright:v1.65.2-noble node scripts/cv-pdf.mjs",

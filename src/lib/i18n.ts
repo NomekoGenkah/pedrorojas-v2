@@ -1,7 +1,7 @@
 export type Lang = "es" | "en";
 export type Bi = { es: string; en: string };
 
-export const t = (v: Bi, lang: Lang) => v[lang];
+export const t = (v: Bi | string, lang: Lang) => (typeof v === "string" ? v : v[lang]);
 export const esTodo = (s: string) => s.trim().startsWith("TODO");
 
 /** Ruta en el idioma pedido: "/folio/p01" → "/en/folio/p01". */
@@ -63,6 +63,24 @@ export const ui = {
     intereses: "Intereses",
     pdf: "Descargar PDF",
     imprimir: "Versión web del CV. El PDF tiene el mismo contenido.",
+    // vista técnica
+    vista: "Vista",
+    publica: "Pública",
+    tecnica: "Técnica",
+    rack: "Rack de proyectos",
+    rackIntro:
+      "Los mismos folios, vistos por dentro: cómo están armados, qué se decidió y qué falló. Todo lo de aquí es estático: el sitio no se conecta a ningún servidor mío.",
+    unidad: "Abrir unidad",
+    arquitectura: "Arquitectura",
+    decisiones: "Decisiones",
+    fallos: "Qué falló",
+    sintoma: "síntoma",
+    causa: "causa",
+    arreglo: "arreglo",
+    sinTecnica: "TODO: diagrama, decisiones y fallas de este proyecto",
+    conexiones: "Conexiones del diagrama",
+    leyenda: { propio: "componente propio", externo: "servicio externo", datos: "datos" },
+    fichaPublica: "Ver ficha pública",
   },
   en: {
     portal: "Proactive transparency portal",
@@ -113,6 +131,23 @@ export const ui = {
     intereses: "Interests",
     pdf: "Download PDF",
     imprimir: "Web version of the CV. The PDF has the same content.",
+    vista: "View",
+    publica: "Public",
+    tecnica: "Technical",
+    rack: "Project rack",
+    rackIntro:
+      "The same records, seen from the inside: how they are built, what was decided and what broke. Everything here is static: this site does not connect to any server of mine.",
+    unidad: "Open unit",
+    arquitectura: "Architecture",
+    decisiones: "Decisions",
+    fallos: "What broke",
+    sintoma: "symptom",
+    causa: "cause",
+    arreglo: "fix",
+    sinTecnica: "TODO: diagram, decisions and failures for this project",
+    conexiones: "Diagram connections",
+    leyenda: { propio: "own component", externo: "external service", datos: "data" },
+    fichaPublica: "See public record",
   },
 } as const;
 
@@ -132,3 +167,17 @@ export const estados = {
 } as const;
 
 export const pdfCv = (lang: Lang) => (lang === "es" ? "/pedro-rojas-cv.pdf" : "/pedro-rojas-cv-en.pdf");
+
+/** Ruta equivalente en la otra vista: / ↔ /tecnica/, /folio/p01 ↔ /tecnica/p01. */
+export function rutaOtraVista(path: string, lang: Lang) {
+  const p = path.replace(/^\/en(?=\/|$)/, "").replace(/\/$/, "") || "/";
+  let destino: string;
+  if (p.startsWith("/tecnica")) {
+    const m = p.match(/^\/tecnica\/(p\d{2})$/);
+    destino = m ? `/folio/${m[1]}` : "/";
+  } else {
+    const m = p.match(/^\/folio\/(p\d{2})$/);
+    destino = m ? `/tecnica/${m[1]}` : "/tecnica";
+  }
+  return ruta(destino, lang);
+}

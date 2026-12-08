@@ -1,13 +1,15 @@
 ---
 import "../styles/global.css";
-import { ui, ruta, pdfCv, type Lang } from "../lib/i18n";
+import { ui, ruta, rutaOtraVista, pdfCv, type Lang } from "../lib/i18n";
 
 interface Props {
   lang: Lang;
   titulo: string;
   descripcion: string;
+  vista?: "publica" | "tecnica";
 }
-const { lang, titulo, descripcion } = Astro.props;
+const { lang, titulo, descripcion, vista = "publica" } = Astro.props;
+const otraVista = rutaOtraVista(Astro.url.pathname, lang);
 const s = ui[lang];
 const otro: Lang = lang === "es" ? "en" : "es";
 const inicio = ruta("/", lang);
@@ -32,7 +34,7 @@ const alterna = new URL(ruta(Astro.url.pathname, otro), Astro.site);
     <meta property="og:locale" content={lang === "es" ? "es_CL" : "en_US"} />
     <meta name="theme-color" content="#f4f1e8" />
   </head>
-  <body>
+  <body data-vista={vista}>
     <a class="saltar" href="#contenido">{s.saltar}</a>
     <header class="cabecera">
       <div class="cabecera__fila">
@@ -41,6 +43,10 @@ const alterna = new URL(ruta(Astro.url.pathname, otro), Astro.site);
           <span class="marca__portal">{s.portal}</span>
         </a>
         <div class="cabecera__acciones">
+          <nav class="interruptor" aria-label={s.vista}>
+            <a href={vista === "publica" ? Astro.url.pathname : otraVista} aria-current={vista === "publica" ? "page" : undefined}>{s.publica}</a>
+            <a href={vista === "tecnica" ? Astro.url.pathname : otraVista} aria-current={vista === "tecnica" ? "page" : undefined}>{s.tecnica}</a>
+          </nav>
           <a class="idioma" href={ruta(Astro.url.pathname, otro)} hreflang={otro} lang={otro}>{s.otroIdioma}</a>
           <a class="boton" href={pdfCv(lang)} download aria-label={s.descargarCv}>
             <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"
@@ -50,7 +56,7 @@ const alterna = new URL(ruta(Astro.url.pathname, otro), Astro.site);
           </a>
         </div>
       </div>
-      <nav class="menu" aria-label={lang === "es" ? "Secciones" : "Sections"}>
+      {vista === "publica" && <nav class="menu" aria-label={lang === "es" ? "Secciones" : "Sections"}>
         <ol>
           {
             s.menu.map((item, i) => (
@@ -62,7 +68,7 @@ const alterna = new URL(ruta(Astro.url.pathname, otro), Astro.site);
             ))
           }
         </ol>
-      </nav>
+      </nav>}
     </header>
 
     <main id="contenido">
@@ -124,6 +130,30 @@ const alterna = new URL(ruta(Astro.url.pathname, otro), Astro.site);
     gap: 1rem;
   }
 
+  /* Interruptor de vista: dos posiciones, la activa en relieve */
+  .interruptor {
+    display: inline-flex;
+    border: 1.5px solid var(--tinta);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .interruptor a {
+    font: 600 var(--t-1) / 1 var(--mono);
+    padding: 0.55em 0.75em;
+    color: var(--tinta);
+    text-decoration: none;
+  }
+
+  .interruptor a[aria-current="page"] {
+    background: var(--tinta);
+    color: var(--papel);
+  }
+
+  .interruptor a:not([aria-current]):hover {
+    background: var(--papel-hondo);
+  }
+
   .idioma {
     font: 400 var(--t-1) / 1 var(--mono);
     color: var(--tinta);
@@ -172,6 +202,20 @@ const alterna = new URL(ruta(Astro.url.pathname, otro), Astro.site);
     }
     .marca__dominio {
       font-size: var(--t0);
+    }
+    .cabecera__fila {
+      flex-wrap: wrap;
+      row-gap: 0.5rem;
+    }
+    .cabecera__acciones {
+      gap: 0.6rem;
+      width: 100%;
+    }
+    .idioma {
+      margin-left: auto;
+    }
+    .interruptor a {
+      padding-inline: 0.5em;
     }
     .menu ol {
       flex-wrap: nowrap;
